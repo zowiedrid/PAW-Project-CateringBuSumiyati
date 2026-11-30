@@ -5,7 +5,7 @@
  * dan mengembalikan respon standar JSON.
  */
 
-const { askGemini } = require('../services/gemini.service');
+const geminiService = require('../services/gemini.service');
 
 /**
  * Handle POST /api/chat
@@ -17,7 +17,7 @@ async function chat(req, res) {
     const { message } = req.body;
 
     // Panggil service Gemini yang telah ter-grounding dengan data PostgreSQL
-    const reply = await askGemini(message);
+    const reply = await geminiService.askGemini(message);
 
     return res.status(200).json({
       success: true,

@@ -143,7 +143,10 @@ function generateGroundedFallback(userMessage, products) {
   let filtered = [];
   let categoryName = '';
 
-  if (lower.includes('nasi box') || lower.includes('nasi kotak') || lower.includes('box')) {
+  if (lower.includes('snack') || lower.includes('kue')) {
+    filtered = products.filter(p => p.kategori === 'Snack Box');
+    categoryName = 'Snack Box';
+  } else if (lower.includes('nasi box') || lower.includes('nasi kotak') || lower.includes('box')) {
     filtered = products.filter(p => p.kategori === 'Nasi Box');
     categoryName = 'Nasi Box';
   } else if (lower.includes('tumpeng')) {
@@ -152,9 +155,6 @@ function generateGroundedFallback(userMessage, products) {
   } else if (lower.includes('prasmanan') || lower.includes('buffet')) {
     filtered = products.filter(p => p.kategori === 'Prasmanan');
     categoryName = 'Prasmanan';
-  } else if (lower.includes('snack') || lower.includes('kue')) {
-    filtered = products.filter(p => p.kategori === 'Snack Box');
-    categoryName = 'Snack Box';
   }
 
   if (filtered.length > 0) {
