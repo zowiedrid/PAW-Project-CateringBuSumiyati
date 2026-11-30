@@ -20,8 +20,8 @@
 ```
 +--------------------+   +--------------------+   +--------------------+   +--------------------+   +--------------------+
 |    PEMBICARA 1     |   |    PEMBICARA 2     |   |    PEMBICARA 3     |   |    PEMBICARA 4     |   |    PEMBICARA 5     |
-|   Ilham Fadhilah   |-->|   Danar Rohman R   |-->|    M.Ikhlasul      |-->|  Anandya Arlys F   |-->|  [Nama Anggota 5]  |
-|  (20200140100)     |   |  (20240140233)     |   |  (20240140234)     |   |  (20240140002)     |   |  ([NIM Anggota 5]) |
+|   Ilham Fadhilah   |-->|   Danar Rohman R   |-->|    M.Ikhlasul      |-->|  Anandya Arlys F   |-->|  Muhammad Rendra Ananditya  |
+|  (20200140100)     |   |  (20240140233)     |   |  (20240140234)     |   |  (20240140002)     |   |  (20240140212) |
 |                    |   |                    |   |                    |   |                    |   |                    |
 | * Pembuka & Tim    |   | * Skema PostgreSQL |   | * RESTful API CRUD |   | * Google Gemini    |   | * Frontend EJS UI  |
 | * Masalah UMKM     |   | * Sequelize ORM    |   | * Response Format  |   | * Dynamic Grounding|   | * Live Demo E2E    |
@@ -90,12 +90,12 @@
      - **Layer 1 (Backend Validation & Regex):** Memvalidasi tipe string, batas panjang pesan maksimal 500 karakter, dan menyaring kata kunci injection (*ignore previous instructions*, *DAN mode*, *jailbreak*).
      - **Layer 2 (System-Level Boundary):** Aturan ketat penolakan pertanyaan di luar katering (misal: minta dibikinkan kode program, coding, curhat, matematika, resep di luar menu) dengan penolakan ramah dan mengarahkan kembali ke topik katering.
 * **Kalimat Transisi:**
-  > *"Selanjutnya, rekan saya [Nama Anggota 5] akan memaparkan antarmuka frontend serta memimpin demonstrasi langsung aplikasi kita."*
+  > *"Selanjutnya, rekan saya Muhammad Rendra Ananditya akan memaparkan antarmuka frontend serta memimpin demonstrasi langsung aplikasi kita."*
 
 ---
 
 ### 🔹 PEMBICARA 5: Frontend UI/UX, Live Demo & Quality Assurance
-* **Nama / NIM:** **[Nama Anggota 5]** / `[NIM Anggota 5]`
+* **Nama / NIM:** **Muhammad Rendra Ananditya** / `20240140212`
 * **Alokasi Waktu:** **3.5 Menit**
 * **Nomor Slide:** **Slide 12, Slide 13, Slide 14**
 * **Poin Kunci yang Harus Disampaikan & Langkah Demonstrasi (Live Demo):**
@@ -141,7 +141,7 @@
 ---
 
 ### ❓ Pertanyaan 5: "Bagaimana arsitektur frontend kalian terhubung dengan API backend?"
-* **Yang Menjawab:** **[Nama Anggota 5]** (Pembicara 5)
+* **Yang Menjawab:** **Muhammad Rendra Ananditya** (Pembicara 5)
 * **Jawaban Mantap:**
   > *"Frontend kami menggunakan server-side rendering dengan template EJS untuk initial page load data produk dari controller. Untuk interaksi dinamis tanpa reload halaman—seperti penambahan produk via modal, update harga, hapus data, dan percakapan chatbot AI—kami menggunakan JavaScript modern Fetch API yang berkomunikasi secara asynchronous dengan RESTful endpoint `/api/produk` dan `/api/chat`, lalu merender perubahannya ke DOM secara dinamis."*
 
@@ -165,3 +165,4 @@
   Link GitHub : https://github.com/zowiedrid/PAW-Project-CateringBuSumiyati
   Link PRD    : https://github.com/zowiedrid/PAW-Project-CateringBuSumiyati/blob/main/docs/PRD_Lengkap_CateringBuSumiyati_UCP2.md
   ```
+

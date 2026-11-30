@@ -15,6 +15,7 @@
 | 2 | **Danar Rohman Rozaqi** | `20240140233` | Fixtures Data & Model/Database Mocking |
 | 3 | **M.Ikhlasul** | `20240140234` | Controller Unit Testing (`apiController`, `homeController`) |
 | 4 | **Anandya Arlys F** | `20240140002` | AI Service & Guardrail Unit Testing (`gemini.service`, `validateChatInput`) |
+| 5 | **Muhammad Rendra Ananditya** | `20240140212` | Integration Testing (`status`, `products`, `chat`), Code Coverage & Dokumentasi |
 
 ---
 

@@ -24,7 +24,7 @@
 | 2 | **Danar Rohman Rozaqi** | `20240140233` | **Database & Data Engineer** | Pemodelan Data PostgreSQL, Sequelize ORM, Dynamic Context Grounding Pipeline |
 | 3 | **M.Ikhlasul** | `20240140234` | **Frontend & UI/UX Engineer** | Desain Antarmuka EJS, Komponen Chatbot Interaktif, Styling Tailwind CSS & Responsivitas |
 | 4 | **Anandya Arlys F** | `20240140002` | **AI Prompt & QA Engineer** | Prompt Engineering, AI Guardrails (Defense-in-Depth), Testing REST API & Chat Endpoint |
-| 5 | **[Nama Anggota 5]** | `[NIM Anggota 5]` | **Technical Writer & QA Specialist** | Penyusunan Dokumen PRD, Middleware Audit Logger, Verifikasi Non-Fungsional & Presentasi |
+| 5 | **Muhammad Rendra Ananditya** | `20240140212` | **Technical Writer & QA Specialist** | Penyusunan Dokumen PRD, Middleware Audit Logger, Verifikasi Non-Fungsional & Presentasi |
 
 ---
 
@@ -390,3 +390,4 @@ Link PRD    : https://github.com/zowiedrid/PAW-Project-CateringBuSumiyati/blob/m
 
 ---
 *Dokumen ini disusun sebagai bukti pemenuhan Capaian Pembelajaran CPMK51 & CPMK52 pada Ujian Capaian Pembelajaran (UCP) Praktik Pemrograman Berbasis Web Semester Antara 2026.*
+

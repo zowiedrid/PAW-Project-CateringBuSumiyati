@@ -13,6 +13,7 @@
 | 2 | 🗄️ | **Danar Rohman Rozaqi** | `20240140233` | Database Context Grounding, PostgreSQL Modeling & Schema | [@danarrohman](https://github.com) |
 | 3 | 🎨 | **M.Ikhlasul** | `20240140234` | Frontend EJS UI, Chatbot Assistant Interface & Responsive Design | [@mikhlasul](https://github.com) |
 | 4 | 🧪 | **Anandya Arlys F** | `20240140002` | Prompt Engineering, AI Guardrails, API Testing & Dokumentasi | [@anandyaarlys](https://github.com) |
+| 5 | 📋 | **Muhammad Rendra Ananditya** | `20240140212` | Integration Testing, Code Coverage, QA & Dokumentasi PRD | [@rendraananditya](https://github.com) |
 
 ---
 
