@@ -1,6 +1,7 @@
 const ProdukModel = require('../models/produkModel');
 const config = require('../config');
 const sequelize = require('../config/database');
+const { validateAndSanitizeProduct } = require('../utils/sanitize');
 
 /**
  * Controller API - Mengelola endpoint REST API JSON untuk operasi CRUD
@@ -129,40 +130,15 @@ const apiController = {
    */
   async createProduk(req, res) {
     try {
-      const { nama, kategori, harga, stok, deskripsi, keunggulan, rating, gambar } = req.body;
-
-      // Validasi input wajib
-      if (!nama || String(nama).trim() === '') {
+      const check = validateAndSanitizeProduct(req.body, { isUpdate: false });
+      if (!check.valid) {
         return res.status(400).json({
           sukses: false,
-          pesan: 'Nama produk wajib diisi.'
+          pesan: check.error
         });
       }
 
-      if (!kategori || String(kategori).trim() === '') {
-        return res.status(400).json({
-          sukses: false,
-          pesan: 'Kategori produk wajib diisi.'
-        });
-      }
-
-      if (harga === undefined || harga === null || isNaN(Number(harga)) || Number(harga) < 0) {
-        return res.status(400).json({
-          sukses: false,
-          pesan: 'Harga produk harus berupa angka valid dan tidak boleh negatif.'
-        });
-      }
-
-      const newProduct = await ProdukModel.create({
-        nama: String(nama).trim(),
-        kategori: String(kategori).trim(),
-        harga: Number(harga),
-        stok: stok !== undefined && !isNaN(Number(stok)) ? Number(stok) : 0,
-        deskripsi: deskripsi ? String(deskripsi).trim() : null,
-        keunggulan: keunggulan ? String(keunggulan).trim() : 'Higienis, lezat, dan terpercaya.',
-        rating: rating !== undefined && !isNaN(Number(rating)) ? Number(rating) : 5.0,
-        gambar: gambar || '/images/default-menu.jpg'
-      });
+      const newProduct = await ProdukModel.create(check.sanitized);
 
       return res.status(201).json({
         sukses: true,
@@ -195,33 +171,15 @@ const apiController = {
         });
       }
 
-      const { nama, kategori, harga, stok, deskripsi, keunggulan, rating, gambar, terjual } = req.body;
-
-      if (harga !== undefined && (isNaN(Number(harga)) || Number(harga) < 0)) {
+      const check = validateAndSanitizeProduct(req.body, { isUpdate: true });
+      if (!check.valid) {
         return res.status(400).json({
           sukses: false,
-          pesan: 'Harga produk harus berupa angka valid dan tidak boleh negatif.'
+          pesan: check.error
         });
       }
 
-      if (stok !== undefined && (isNaN(Number(stok)) || Number(stok) < 0)) {
-        return res.status(400).json({
-          sukses: false,
-          pesan: 'Stok produk harus berupa angka valid dan tidak boleh negatif.'
-        });
-      }
-
-      const updatedProduct = await ProdukModel.update(id, {
-        nama: nama ? String(nama).trim() : undefined,
-        kategori: kategori ? String(kategori).trim() : undefined,
-        harga: harga !== undefined ? Number(harga) : undefined,
-        stok: stok !== undefined ? Number(stok) : undefined,
-        deskripsi: deskripsi !== undefined ? String(deskripsi).trim() : undefined,
-        keunggulan: keunggulan !== undefined ? String(keunggulan).trim() : undefined,
-        rating: rating !== undefined ? Number(rating) : undefined,
-        terjual: terjual !== undefined ? Number(terjual) : undefined,
-        gambar: gambar !== undefined ? gambar : undefined
-      });
+      const updatedProduct = await ProdukModel.update(id, check.sanitized);
 
       return res.status(200).json({
         sukses: true,
