@@ -1,8 +1,9 @@
 /**
  * Controller Chat AI Assistant (Google Gemini)
- * PPAW Week 9 - Generative AI & LLM
+ * PPAW Week 9 & 13 - Generative AI, Error Handling & Evaluation Telemetry
  * Menerima request pesan dari klien/frontend, memanggil service Gemini berkonteks,
- * dan mengembalikan respon standar JSON.
+ * menangani kegagalan API secara informatif (503 Config Missing / 429 Quota Exceeded),
+ * serta mengembalikan respon standar JSON beserta metadata evaluasi (latency & token usage).
  */
 
 const geminiService = require('../services/gemini.service');
@@ -17,23 +18,34 @@ async function chat(req, res) {
     const { message } = req.body;
 
     // Panggil service Gemini yang telah ter-grounding dengan data PostgreSQL
-    const reply = await geminiService.askGemini(message);
+    const result = geminiService.askGeminiWithMeta
+      ? await geminiService.askGeminiWithMeta(message)
+      : { reply: await geminiService.askGemini(message), meta: null };
 
     return res.status(200).json({
       success: true,
       message: 'Berhasil mendapatkan balasan dari AI Assistant',
       data: {
-        reply: reply
+        reply: result.reply,
+        meta: result.meta || undefined
       }
     });
   } catch (error) {
     console.error('❌ [CHAT CONTROLLER ERROR]:', error.message);
-    return res.status(200).json({
-      success: true,
-      message: 'Respon fallback asisten katering',
-      data: {
-        reply: 'Halo Kak! 😊 Mohon maaf jaringan AI sedang mengalami kepadatan lalu lintas. Untuk pilihan menu Catering Bu Sumiyati, kami menyediakan Paket Nasi Box Ayam Bakar Madu (Rp 28.000), Nasi Kotak Rendang (Rp 38.000), Tumpeng Kuning Komplit (Rp 450.000), Prasmanan Tradisional Joglo (Rp 65.000), dan Snack Box (Rp 16.500). Ada yang bisa Bu Sumiyati bantu siapkan untuk acara Kakak?'
-      }
+
+    // Penanganan error terstruktur (Missing API Key -> 503, Quota Exceeded -> 429)
+    // Tidak membocorkan API key dan tidak menampilkan respons AI palsu
+    const statusCode = error.statusCode || 503;
+    const errorCode = error.code || 'AI_SERVICE_ERROR';
+    const safeMessage =
+      error.statusCode
+        ? error.message
+        : 'Layanan AI sedang tidak dapat dihubungi saat ini. Silakan coba beberapa saat lagi.';
+
+    return res.status(statusCode).json({
+      success: false,
+      code: errorCode,
+      message: safeMessage
     });
   }
 }
@@ -41,4 +53,3 @@ async function chat(req, res) {
 module.exports = {
   chat
 };
-
