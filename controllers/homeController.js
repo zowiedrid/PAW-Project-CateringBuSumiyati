@@ -1,6 +1,7 @@
 const ProdukModel = require('../models/produkModel');
 const config = require('../config');
 const { formatRupiah } = require('../utils/currency');
+const { sanitizeText } = require('../utils/sanitize');
 
 /**
  * Controller Frontend (Web Pages)
@@ -127,6 +128,18 @@ const homeController = {
     } catch (error) {
       return res.redirect('/?error=' + encodeURIComponent(error.message));
     }
+  },
+
+  /**
+   * Halaman Lab Lokal Pengujian HTML Escaping (<%= %> vs <%- %>)
+   * PPAW Week 12 — Hanya untuk demonstrasi keamanan lokal
+   */
+  securityDemo(req, res) {
+    const rawInput = typeof req.query.input === 'string' ? req.query.input : '<b>apa gitu</b>';
+    return res.render('security-demo', {
+      rawInput,
+      sanitizedInput: sanitizeText(rawInput)
+    });
   }
 };
 

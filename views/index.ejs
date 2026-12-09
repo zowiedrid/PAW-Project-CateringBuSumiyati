@@ -773,17 +773,19 @@
 
   let deleteTargetId = null;
 
-  // 1. Toast Notification
+  // 1. Toast Notification (XSS-Safe menggunakan textContent)
   function showToast(message, type = 'success') {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     const bgClass = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-amber-300';
     
     toast.className = `${bgClass} pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
-    toast.innerHTML = `
-      <span>${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
-      <span>${message}</span>
-    `;
+    const iconSpan = document.createElement('span');
+    iconSpan.textContent = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = String(message || '');
+    toast.appendChild(iconSpan);
+    toast.appendChild(msgSpan);
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -1080,12 +1082,14 @@
           <span class="font-bold text-emerald-100 text-xs">Anda (Pelanggan)</span>
           <span class="text-[10px] text-emerald-200 font-mono">${timeStr}</span>
         </div>
-        <p class="text-white text-xs leading-relaxed whitespace-pre-wrap">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+        <p class="user-msg-text text-white text-xs leading-relaxed whitespace-pre-wrap"></p>
       </div>
       <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-xs font-bold shadow-md">
         👤
       </div>
     `;
+    // Gunakan textContent agar payload XSS (<script>, <img onerror=...>) 100% aman
+    bubble.querySelector('.user-msg-text').textContent = String(text || '');
     chatMessagesEl.appendChild(bubble);
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   }
@@ -1122,12 +1126,14 @@
         <div class="flex items-center justify-between mb-1.5">
           <span class="font-bold text-rose-300 text-xs">Gagal Mengirim Pertanyaan</span>
         </div>
-        <p class="text-rose-200 text-xs leading-relaxed">${errorMsg}</p>
-        <button onclick="fillAndSendChat('${originalMessage.replace(/'/g, "\\'")}')" class="mt-2.5 px-3 py-1 bg-rose-800 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold transition">
+        <p class="err-msg-text text-rose-200 text-xs leading-relaxed"></p>
+        <button type="button" class="retry-chat-btn mt-2.5 px-3 py-1 bg-rose-800 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold transition">
           ↺ Coba Kirim Ulang
         </button>
       </div>
     `;
+    bubble.querySelector('.err-msg-text').textContent = String(errorMsg || '');
+    bubble.querySelector('.retry-chat-btn').addEventListener('click', () => fillAndSendChat(originalMessage));
     chatMessagesEl.appendChild(bubble);
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   }

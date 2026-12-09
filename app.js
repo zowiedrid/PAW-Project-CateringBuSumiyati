@@ -11,6 +11,7 @@ const methodOverride = require('method-override');
 const config = require('./config');
 const { sequelize, ProdukModel } = require('./models');
 const requestLogger = require('./middlewares/logger');
+const securityHeaders = require('./middlewares/securityHeaders');
 const routes = require('./routes');
 
 const app = express();
@@ -24,6 +25,9 @@ app.set('views', path.join(__dirname, 'views'));
 // ==========================================
 // 2. MIDDLEWARES APLIKASI
 // ==========================================
+// Security Headers (CSP, X-Content-Type-Options, X-Frame-Options, XSS Protection)
+app.use(securityHeaders);
+
 // Middleware Logger (Mencatat Method, URL, Status HTTP, Waktu & IP)
 app.use(requestLogger);
 

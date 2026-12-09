@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab HTML Escaping — Catering Bu Sumiyati (PPAW Week 12)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Khusus halaman lab lokal: tangkap alert() agar efek XSS terlihat jelas di halaman tanpa memblokir tab
+    window.addEventListener('DOMContentLoaded', () => {});
+    const _origAlert = window.alert;
+    window.alert = function(msg) {
+      const box = document.getElementById('xss-alert-banner');
+      if (box) {
+        box.classList.remove('hidden');
+        document.getElementById('xss-alert-msg').textContent = 'alert(' + JSON.stringify(msg) + ') DIEKSEKUSI OLEH BROWSER!';
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen py-10 px-4 font-sans">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <!-- Banner Bukti Eksekusi XSS pada <%- %> -->
+    <div id="xss-alert-banner" class="hidden p-4 rounded-xl bg-rose-600 text-white font-bold text-sm flex items-center gap-3 shadow-lg border border-rose-400">
+      <span class="text-xl">🚨</span>
+      <div>
+        <div>PERINGATAN XSS TERPICU PADA OUTPUT RAW HTML (&lt;%- %&gt;)!</div>
+        <div id="xss-alert-msg" class="text-xs font-mono text-rose-100 mt-0.5"></div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          PPAW WEEK 12 · LAB PENGUJIAN KEAMANAN LOKAL
+        </span>
+        <h1 class="text-2xl font-extrabold text-white mt-2">
+          Perbandingan HTML Escaping EJS: <code class="text-emerald-400">&lt;%= %&gt;</code> vs <code class="text-rose-400">&lt;%- %&gt;</code>
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">
+          Demonstrasi lokal perbedaan auto-escape EJS (aman) dan raw HTML output (rentan XSS).
+        </p>
+      </div>
+      <a href="/" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+        ← Kembali ke Beranda
+      </a>
+    </div>
+
+    <!-- Form Uji Payload -->
+    <form method="GET" action="/security-demo" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+        Masukkan Payload Uji (HTML / XSS):
+      </label>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          name="input"
+          value="<%= rawInput %>"
+          placeholder="Contoh: <b>apa gitu</b> atau <img src=x onerror=alert(1)>"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-amber-400"
+        />
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+          Uji Output
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2 text-[11px]">
+        <span class="text-slate-400 py-1">Payload Cepat:</span>
+        <a href="/security-demo?input=%3Cb%3Eapa%20gitu%3C%2Fb%3E" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono">&lt;b&gt;apa gitu&lt;/b&gt;</a>
+        <a href="/security-demo?input=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-mono">&lt;img src=x onerror=alert(1)&gt;</a>
+      </div>
+    </form>
+
+    <!-- Perbandingan Side-by-Side -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- 1. Auto-Escape -->
+      <div class="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-400 uppercase">1. Auto-Escape (AMAN / DEFAULT)</span>
+          <code class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-xs">&lt;%= rawInput %&gt;</code>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 min-h-[84px] text-sm text-slate-100 font-mono break-all">
+          <%= rawInput %>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          ✅ Karakter <code>&lt;</code> dan <code>&gt;</code> otomatis dikonversi menjadi entitas HTML (<code>&amp;lt;</code> &amp; <code>&amp;gt;</code>) sehingga browser menampilkannya sebagai <strong>teks biasa</strong>, bukan elemen HTML atau script.
+        </p>
+      </div>
+
+      <!-- 2. Raw HTML -->
+      <div class="bg-slate-900 border-2 border-rose-500/60 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-rose-400 uppercase">2. Raw HTML (RENTAN XSS)</span>
+          <code class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 text-xs">&lt;%- rawInput %&gt;</code>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 min-h-[84px] text-sm text-slate-100 break-all">
+          <%- rawInput %>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          ⚠️ Input dirender sebagai <strong>HTML mentah</strong>. Tag <code>&lt;b&gt;</code> membuat teks menjadi <strong>tebal</strong>, dan tag <code>&lt;img src=x onerror=...&gt;</code> diproses browser sebagai elemen gambar yang memicu event handler JavaScript!
+        </p>
+      </div>
+    </div>
+
+    <!-- Sanitasi Preview -->
+    <div class="bg-slate-900 border border-sky-500/50 rounded-2xl p-5 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-sky-400 uppercase">3. Hasil Sanitasi Server-Side (utils/sanitize.js)</span>
+        <code class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 text-xs">sanitizeText(rawInput)</code>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-sky-200 font-mono">
+        <%= sanitizedInput || '(kosong setelah tag berbahaya dihapus)' %>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
