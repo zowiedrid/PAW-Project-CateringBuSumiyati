@@ -12,6 +12,8 @@ const config = require('./config');
 const { sequelize, ProdukModel } = require('./models');
 const requestLogger = require('./middlewares/logger');
 const securityHeaders = require('./middlewares/securityHeaders');
+const telegramService = require('./services/telegram.service');
+const { handleTelegramMessage } = require('./handlers/telegramHandler');
 const routes = require('./routes');
 
 const app = express();
@@ -124,9 +126,13 @@ async function startServer() {
       console.log(`📦 Status API  : http://localhost:${config.port}/api/status`);
       console.log(`🍲 Produk CRUD : http://localhost:${config.port}/api/produk`);
       console.log(`🤖 AI Chat    : http://localhost:${config.port}/api/chat (POST)`);
-      console.log(`🧩 Arsitektur  : Model-View-Controller (MVC) + PostgreSQL + Gemini`);
+      console.log(`📱 Telegram   : ${telegramService.getPollingStatus().configured ? 'Aktif (Long Polling)' : 'Menunggu TELEGRAM_BOT_TOKEN di .env'}`);
+      console.log(`🧩 Arsitektur  : Model-View-Controller (MVC) + PostgreSQL + Gemini + Telegram`);
       console.log(`📝 Log Request : ${path.join(config.logDir, config.logFile)}`);
       console.log(`======================================================\n`);
+
+      // Aktifkan Telegram Bot Long Polling (single-instance guard)
+      telegramService.startPolling(handleTelegramMessage);
     });
   } catch (error) {
     console.error('❌ Gagal menghubungkan ke database PostgreSQL:', error.message);

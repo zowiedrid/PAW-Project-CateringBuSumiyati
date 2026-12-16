@@ -2,6 +2,7 @@ const ProdukModel = require('../models/produkModel');
 const config = require('../config');
 const sequelize = require('../config/database');
 const { validateAndSanitizeProduct } = require('../utils/sanitize');
+const telegramService = require('../services/telegram.service');
 
 /**
  * Controller API - Mengelola endpoint REST API JSON untuk operasi CRUD
@@ -42,6 +43,12 @@ const apiController = {
         provider: 'Google Gemini',
         endpoint: 'POST /api/chat',
         groundingSource: 'PostgreSQL products table'
+      },
+      telegramBot: {
+        status: telegramService.getPollingStatus().configured ? 'aktif' : 'belum dikonfigurasi',
+        pollingActive: telegramService.getPollingStatus().pollingActive,
+        adminChatConfigured: telegramService.getPollingStatus().adminChatConfigured,
+        commands: ['/start', '/menu', '/stok', '/status', '/tanya']
       },
       uptimeDetik: Math.round(process.uptime()),
       waktuServer: new Date().toISOString(),
@@ -140,6 +147,9 @@ const apiController = {
 
       const newProduct = await ProdukModel.create(check.sanitized);
 
+      // Kirim notifikasi Telegram secara non-blocking (gagal kirim tidak mengganggu proses bisnis)
+      telegramService.notifyProductCreated(newProduct).catch(() => {});
+
       return res.status(201).json({
         sukses: true,
         pesan: 'Produk berhasil ditambahkan ke database!',
@@ -181,6 +191,9 @@ const apiController = {
 
       const updatedProduct = await ProdukModel.update(id, check.sanitized);
 
+      // Notifikasi pembaruan menu ke Telegram Admin (non-blocking)
+      telegramService.notifyProductUpdated(updatedProduct).catch(() => {});
+
       return res.status(200).json({
         sukses: true,
         pesan: `Produk ID #${id} berhasil diperbarui di database!`,
@@ -213,6 +226,9 @@ const apiController = {
       }
 
       await ProdukModel.delete(id);
+
+      // Notifikasi penghapusan menu ke Telegram Admin (non-blocking)
+      telegramService.notifyProductDeleted(existing).catch(() => {});
 
       return res.status(200).json({
         sukses: true,
